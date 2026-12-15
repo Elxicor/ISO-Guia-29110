@@ -18,6 +18,22 @@
 
 ## Resultados y límites
 
+## Verificación pública del 15-12-2026
+
+| ID | Procedimiento | Resultado |
+|---|---|---|
+| PR-01 | Solicitar `/api/health` por HTTPS | HTTP 200, `{"ok":true}` |
+| PR-02 | Iniciar sesión con las tres cuentas de demostración privadas | Administrador, evaluador y consultor autenticados |
+| PR-03 | Consultar catálogo | 14 normas, 67 tareas del Perfil Básico, 132 ítems en total |
+| PR-04 | Consultor intenta administrar; administrador intenta registrar organización | Ambas operaciones rechazadas con HTTP 403 |
+| PR-05 | Evaluador crea organización y evaluación ficticias | HTTP 201 en ambos casos |
+| PR-06 | Comprobar evidencia adjunta y acción de mejora mediante consulta de solo lectura a Neon | Persistencia confirmada en JSONB |
+| PR-07 | Consultor descarga reporte de la evaluación | HTTP 200 y cabecera `%PDF` |
+| PR-08 | Consultor consulta historial | Evaluación ficticia presente |
+| PR-09 | Chromium headless independiente abre la aplicación publicada | Se obtuvieron seis capturas actuales: acceso, biblioteca, ficha, evaluación, tablero y administración |
+
+Las credenciales y la URL de conexión no se registran en este documento. La prueba creó una organización ficticia y una evaluación; esos registros siguen en Neon. No se provocó un reinicio del servicio de producción para medir persistencia, aunque la lectura directa confirmó que la evidencia se guardó en PostgreSQL.
+
 La pantalla de evaluación mostró inicialmente los ítems del Perfil Básico fuera de orden lexicográfico; se corrigió en código. La nueva cobertura de 67 tareas se cotejó contra la adaptación TCVN, que contiene una discrepancia editorial de año; el cotejo íntegro directo con ISO 2011 sigue pendiente. La interfaz actualizada aún requiere recorrido en navegador. Los 14 enlaces se cotejaron con el índice web ISO; las peticiones HEAD directas devolvieron 403. La URL pública, presentación con capturas actuales y aceptación académica siguen pendientes.
 
 No se usaron datos reales de organizaciones. La organización «Organización de prueba Docker» es ficticia y pertenece al entorno aislado de prueba.

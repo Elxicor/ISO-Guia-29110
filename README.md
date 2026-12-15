@@ -18,7 +18,7 @@ El evaluador registra organizaciones y autoevaluaciones; el administrador mantie
 
 ## Despliegue
 
-`render.yaml` define un servicio web gratuito. Configure `DATABASE_URL` hacia PostgreSQL persistente externo y las tres claves privadas en el proveedor. [Render informa que su PostgreSQL gratuito caduca a los 30 días](https://render.com/docs/free); una base gratuita de Neon evita esa caducidad bajo sus límites de uso. No hay una URL pública verificada todavía.
+Aplicación pública: **https://iso-guia-29110-7db0.onrender.com**. `render.yaml` define un servicio web gratuito; la instancia publicada utiliza este repositorio y una base PostgreSQL persistente en Neon mediante `DATABASE_URL` con TLS. Las contraseñas de demostración están configuradas como variables privadas de Render y no se publican. La aplicación puede tardar en responder tras un período de inactividad del plan gratuito. El esquema y las semillas se aplican al iniciar Express; consulte [despliegue](docs/despliegue.md) para operación y límites.
 
 ## Documentación
 

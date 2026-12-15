@@ -40,4 +40,4 @@ React/Vite sirve la interfaz desde Express. La API Express controla autenticaci�
 
 ## Despliegue
 
-La URL pública aún no está verificada. Configure PostgreSQL persistente, `DATABASE_URL` y las tres variables de clave privadas en el proveedor. La configuración `render.yaml` es solo una propuesta y debe revisarse contra las condiciones actuales del servicio antes de usarla.
+La URL pública verificada es https://iso-guia-29110-7db0.onrender.com. Render ejecuta un único contenedor Docker gratuito y usa Neon mediante `DATABASE_URL` privada con TLS. Las tres claves de demostración están en variables privadas de Render. El servicio fue creado desde el panel con repositorio Git público y healthcheck `/api/health`; `render.yaml` conserva la configuración reproducible. Consulte `docs/despliegue.md` para pruebas y límites.

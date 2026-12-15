@@ -10,7 +10,7 @@
 | P-04 | RF-01/06, RNF-01 | Desde ficha 29110-5-1-2, con organización ya seleccionada, pulsar «Evaluar esta parte» y «Cumple» | Ítem marcado en menos de tres clics | Dos clics; avance 1/13, cumplimiento 7,69 % | Aprobado bajo precondición | Recorrido en navegador local, 15-12-2026 |
 | P-05 | RF-14, RNF-02 | Guardar evaluación; consultar tablero y PDF; recrear contenedor | Registro conservado | Historial y organización persistieron | Aprobado | Recorrido en navegador y Docker Compose |
 | P-06 | RNF-03 | Iniciar sesión con evaluador, consultor y administrador; inspeccionar navegación | Menús según rol | Evaluador: Biblioteca/Evaluar/Tablero; consultor: Biblioteca/Tablero; administrador: Biblioteca/Tablero/Administrar | Aprobado para navegación | Recorrido en navegador; API restringida en P-02 |
-| P-07 | RF-01 | Consultar datos del catálogo | 14 partes, 5 ítems por otras 13 partes | 14 normas, 78 ítems totales | Aprobado para cantidad | API y aserciones de integración |
+| P-07 | RF-01/06 | Consultar datos del catálogo tras la actualización normativa | 14 partes, 67 tareas PM/SI, 5 ítems por otras 13 partes | 14 normas; 67 tareas y 65 criterios de otras partes; 132 ítems totales | Aprobado para cantidad y jerarquía | API y aserciones de integración, 15-12-2026 |
 | P-08 | RNF-04 | Medir cinco GET `/api/data` locales | Menos de 2 s en equipo de laboratorio | 32,8; 41,9; 16,7; 20; 24,8 ms en este equipo | Parcial: equipo distinto | PowerShell `Stopwatch`, 15-12-2026 |
 | P-09 | RNF-05 | Compilar frontend y revisar Git | Build correcto, código versionado | `npm run build` correcto; cuatro commits locales | Aprobado localmente | Salida Vite y `git log` |
 | P-10 | RNF-06 | Instalar en otro equipo | Arranque reproducible | No se dispone de segundo equipo | Pendiente | Manual técnico actualizado |
@@ -18,6 +18,6 @@
 
 ## Resultados y límites
 
-La pantalla de evaluación mostró los ítems del Perfil Básico fuera de orden lexicográfico; se corrigió en código y la compilación posterior pasó. No se repitió el recorrido de navegador tras ese último cambio. La cobertura de tareas normativas de la edición 2011 sigue incompleta (13 ítems de ejemplo); no se marca RF-06 como aceptado completamente. Los 14 enlaces ISO no pudieron verificarse mediante HEAD porque el sitio respondió 403 a automatización. La URL pública, presentación con capturas actuales y aceptación académica siguen pendientes.
+La pantalla de evaluación mostró inicialmente los ítems del Perfil Básico fuera de orden lexicográfico; se corrigió en código. La nueva cobertura de 67 tareas se cotejó contra la adaptación TCVN, que contiene una discrepancia editorial de año; el cotejo íntegro directo con ISO 2011 sigue pendiente. La interfaz actualizada aún requiere recorrido en navegador. Los 14 enlaces se cotejaron con el índice web ISO; las peticiones HEAD directas devolvieron 403. La URL pública, presentación con capturas actuales y aceptación académica siguen pendientes.
 
 No se usaron datos reales de organizaciones. La organización «Organización de prueba Docker» es ficticia y pertenece al entorno aislado de prueba.

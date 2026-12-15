@@ -40,6 +40,11 @@ test('login, roles, evaluación y persistencia', { skip: !base && 'defina TEST_D
   assert.equal(standards.filter(s => s.id.startsWith('29110-')).length, 14);
   assert.equal((await call('/data', admin)).sections.filter(s => s.standard_id === '29110-5-1-2').length, 12);
   assert.equal(items.filter(i => i.standard_id === '29110-5-1-2' && !i.section_id).length, 0);
+  const basic = items.filter(i => i.standard_id === '29110-5-1-2');
+  assert.equal(basic.length, 67);
+  assert.equal(new Set(basic.map(i => i.code)).size, 67);
+  for (const [activity, count] of Object.entries({ 'PM.1': 15, 'PM.2': 6, 'PM.3': 3, 'PM.4': 2, 'SI.1': 2, 'SI.2': 7, 'SI.3': 8, 'SI.4': 7, 'SI.5': 11, 'SI.6': 6 }))
+    assert.equal(basic.filter(i => i.code.startsWith(activity + '.')).length, count);
   for (const s of standards.filter(s => s.id !== '29110-5-1-2' && s.id.startsWith('29110-'))) assert.ok(items.filter(i => i.standard_id === s.id).length >= 5);
   assert.equal((await call('/data', admin)).families.some(f => f.id === 'iso29110'), true);
   const e = await call('/evaluations', evaluator, { orgId: org.id, standardId: items[0].standard_id, answers: { [items[0].id]: { answer: 'parcial' } } });
@@ -49,5 +54,7 @@ test('login, roles, evaluación y persistencia', { skip: !base && 'defina TEST_D
   assert.match(report.headers.get('content-type'), /application\/pdf/);
   assert.equal(Buffer.from(await report.arrayBuffer()).subarray(0, 4).toString(), '%PDF');
   url = await start();
-  assert.equal((await call('/data', await login('admin@iso.local', 'Secreta123'))).evaluations.length, 1);
+  const restarted = await call('/data', await login('admin@iso.local', 'Secreta123'));
+  assert.equal(restarted.evaluations.length, 1);
+  assert.equal(restarted.items.filter(i => i.standard_id === '29110-5-1-2').length, 67);
 });

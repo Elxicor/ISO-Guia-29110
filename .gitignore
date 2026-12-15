@@ -14,3 +14,5 @@ Informe/images/
 guia-extract.txt
 
 entrega-privada/
+.neon
+.env.local

@@ -41,6 +41,18 @@ export async function openStore(url, seed) {
   for (const [id, title, order] of [['GP', 'Gestión del Proyecto', 0], ['IS', 'Implementación de Software', 1]]) await pool.query('INSERT INTO sections(id,standard_id,parent_id,title,sort_order) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING', [id, '29110-5-1-2', '', title, order]);
   for (const [id, title] of basicSections) await pool.query('INSERT INTO sections(id,standard_id,parent_id,title,sort_order) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING', [id, '29110-5-1-2', id.split('.')[0], title, Number(id.split('.')[1])]);
   await pool.query("UPDATE items SET section_id=code WHERE standard_id='29110-5-1-2' AND (section_id IS NULL OR section_id='') AND code IN ('GP.1','GP.2','GP.3','GP.4','IS.1','IS.2','IS.3','IS.4','IS.5','IS.6')");
+  // Conservar el catálogo que vio una evaluación antigua antes de retirar los 13 ejemplos.
+  await tx(async c => {
+    await c.query(`UPDATE evaluations e SET item_snapshot=(
+      SELECT COALESCE(jsonb_agg(to_jsonb(i) ORDER BY i.id),'[]'::jsonb)
+      FROM items i WHERE i.standard_id=e."standardId"
+    ) WHERE e."standardId"='29110-5-1-2' AND e.item_snapshot IS NULL`);
+    await c.query("DELETE FROM items WHERE standard_id='29110-5-1-2' AND id ~ '^29110-5-1-2-b([1-9]|1[0-3])$'");
+    for (const item of seed().items.filter(i => i.standard_id === '29110-5-1-2')) {
+      const fields = ['id', 'standard_id', 'code', 'question', 'evidence', 'role', 'section_id'];
+      await c.query(`INSERT INTO items(${fields.join(',')}) VALUES(${fields.map((_, n) => '$' + (n + 1))}) ON CONFLICT(id) DO NOTHING`, fields.map(f => item[f]));
+    }
+  });
   const db = {};
   for (const t in cols) db[t] = (await pool.query(`SELECT * FROM ${t} ORDER BY id`)).rows.map(r => ('id' in r && ['users', 'orgs', 'evaluations'].includes(t) ? { ...r, id: +r.id, ...(r.orgId && { orgId: +r.orgId }) } : r));
   const answers = (await pool.query('SELECT * FROM answers')).rows;

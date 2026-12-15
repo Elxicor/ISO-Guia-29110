@@ -1,3 +1,4 @@
+import { basicTasks } from './basicTasks.js';
 const data = [
  ['29110-1-1','Visión general','2024','Explica los conceptos de VSE, los perfiles y la estructura de la familia ISO/IEC 29110.','Todos los interesados','Gratuito','https://www.iso.org/standard/85337.html','https://www.iso.org/obp/ui/en/#!iso:std:iso-iec:29110:-1-1:ed-1:v1:en','Fundamentos','Publicado'],
  ['29110-1-2','Vocabulario','2024','Define términos comunes empleados en la serie ISO/IEC 29110.','VSE, clientes, evaluadores y productores de normas','Muestra en ISO / documento completo según acceso','https://www.iso.org/standard/85338.html','https://www.iso.org/obp/ui/en/#!iso:std:iso-iec:29110:-1-2:ed-1:v1:en','Fundamentos','Publicado'],
@@ -128,19 +129,4 @@ const questionsByStandard = {
  ]
 };
 export const checklist = standards.filter(s=>s.id!=='29110-5-1-2').flatMap(s=>questionsByStandard[s.id].map(([question,evidence,role],i)=>({id:`${s.id}-q${i+1}`,standard_id:s.id,code:`${s.id}.${i+1}`,question,evidence,role,sort_order:i+1})));
-const basic=[
- ['GP.1','Se revisó el Enunciado del trabajo y se definieron con el cliente las instrucciones de entrega.','Enunciado del trabajo revisado; Plan del proyecto','GP, LT, CL'],
- ['GP.1','Existe un Plan del proyecto con tareas, estimaciones, calendario, recursos, riesgos y estrategia de control de versiones.','Plan del proyecto aprobado','GP'],
- ['GP.2','Se registran reportes de avance y actas de reunión con el cliente y el equipo.','Reportes de avance; actas','GP, ET'],
- ['GP.2','El repositorio del proyecto tiene respaldo periódico.','Registro de respaldo del repositorio','GP, LT'],
- ['GP.3','Se compara el avance real con el plan y se definen acciones correctivas.','Seguimiento y acciones correctivas','GP'],
- ['GP.3','Las solicitudes de cambio se evalúan y se registra su estado.','Registro de solicitudes de cambio','GP, CL'],
- ['GP.4','El cliente firma el acta de aceptación al cierre del proyecto.','Acta de aceptación','GP, CL'],
- ['IS.1','El equipo revisó el Plan del proyecto al iniciar la implementación.','Acta de reunión','LT, ET'],
- ['IS.2','La Especificación de requisitos está verificada y validada por el cliente.','Especificación validada; resultado de validación','AN, CL'],
- ['IS.3','Existe un diseño de arquitectura y diseño detallado trazable a los requisitos.','Diseño de software; matriz de trazabilidad','DIS, LT'],
- ['IS.4','Los componentes se construyeron con pruebas unitarias.','Componentes; resultados de pruebas unitarias','PR'],
- ['IS.5','Se ejecutaron pruebas de integración y se documentaron sus resultados.','Casos, procedimientos e informe de pruebas','PR, ET'],
- ['IS.6','Se entregó la configuración de software con guía de usuario y documento de mantenimiento.','Configuración de software; manuales','LT, GP']
-].map(([code,question,evidence,role],i)=>({id:`29110-5-1-2-b${i+1}`,standard_id:'29110-5-1-2',code,question,evidence,role,sort_order:i+1}));
-export const allChecklist = [...checklist.filter(x=>x.standard_id!=='29110-5-1-2'),...basic];
+export const allChecklist = [...checklist, ...basicTasks];

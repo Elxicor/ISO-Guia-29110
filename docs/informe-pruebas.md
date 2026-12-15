@@ -37,3 +37,19 @@ Las credenciales y la URL de conexión no se registran en este documento. La pru
 La pantalla de evaluación mostró inicialmente los ítems del Perfil Básico fuera de orden lexicográfico; se corrigió en código. La nueva cobertura de 67 tareas se cotejó contra la adaptación TCVN, que contiene una discrepancia editorial de año; el cotejo íntegro directo con ISO 2011 sigue pendiente. La interfaz actualizada aún requiere recorrido en navegador. Los 14 enlaces se cotejaron con el índice web ISO; las peticiones HEAD directas devolvieron 403. La URL pública, presentación con capturas actuales y aceptación académica siguen pendientes.
 
 No se usaron datos reales de organizaciones. La organización «Organización de prueba Docker» es ficticia y pertenece al entorno aislado de prueba.
+
+## Revisión visual y datos de demostración (15-12-2026)
+
+Tras el rediseño, se recorrieron Inicio, Biblioteca, Evaluar y Tablero mediante Edge/Chromium headless en 1920×1080, 1366×768, 1280×720, 768×1024 y 390×844. Las 20 combinaciones no mostraron desbordamiento horizontal ni errores de JavaScript. Las cinco secciones de Administración se abrieron con la cuenta de administrador local, sin errores de JavaScript. Las capturas locales se conservan fuera de Git en `entrega-privada/visual-local`. La revisión no sustituye una auditoría WCAG completa.
+
+Se crearon en producción tres revisiones sucesivas de una organización **ficticia** denominada «Taller de Software Horizonte (demostración ficticia)», sin borrar datos previos. Sus resultados fueron 20,90 % (22 respuestas), 51,49 % (44 respuestas) y 84,92 % (67 respuestas). Incluyen respuestas de los cuatro tipos, notas y archivo ficticios, enlace al repositorio, responsables y acciones de mejora. Son datos didácticos, no resultados de una auditoría. Se descargó desde la API de producción el PDF de la última revisión y se verificó su cabecera `%PDF`; está en la entrega privada. La comparación temporal visual del nuevo frontend requiere todavía que Render publique el commit del rediseño.
+
+La regresión automatizada posterior al rediseño aprobó 9/9 pruebas con `TEST_DATABASE_URL` apuntando exclusivamente a PostgreSQL de pruebas. La compilación de React pasó. No se ejecutaron pruebas destructivas sobre Neon.
+
+## Accesibilidad, eficiencia y rendimiento (15-12-2026)
+
+Axe-core evaluó las reglas WCAG 2 A/AA y 2.1 AA en acceso, inicio, biblioteca, evaluación, tablero e historial. La primera ejecución detectó contraste 4,47:1 en el texto secundario sobre el fondo gris; se oscureció el token de texto y la segunda ejecución local informó **cero infracciones automáticas** en esas seis vistas. Esta comprobación automatizada no demuestra por sí sola conformidad WCAG completa. Se verificó foco visible por CSS y ausencia de desbordamiento horizontal en cinco tamaños; faltan pruebas con usuarios reales y recorrido exhaustivo por teclado.
+
+En una prueba local con organización preseleccionada, desde la ficha se abrió la evaluación y se marcó un criterio en dos clics. Tras navegar a Biblioteca y regresar a Evaluar, el borrador seguía marcado. Se detectó y corrigió que un error de guardado podía descartar el borrador. También se corrigió la visibilidad de la actividad activa en el menú de evaluación y la denominación GP/IS en el tablero.
+
+Cinco descargas consecutivas de `/api/data` desde este equipo hacia Render, ya activo, tardaron 220, 162, 162, 178 y 163 ms (mediana 163 ms), sin incluir el despertar inicial de Render. No sustituyen la medición RNF-04 en el equipo del laboratorio.

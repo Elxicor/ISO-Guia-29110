@@ -23,3 +23,11 @@ Aplicación pública: **https://iso-guia-29110-7db0.onrender.com**. `render.yaml
 ## Documentación
 
 El material original del equipo, incluidas las actas firmadas, se conserva fuera del repositorio público. `SEGUIMIENTO.md` registra pruebas, límites y pendientes reales.
+
+## Recorrido de la interfaz
+
+La barra lateral separa Inicio, Biblioteca, Mapa, Organizaciones, Evaluar (solo evaluador), Tablero, Historial, Reportes y Administración (solo administrador). Las fichas llevan a la lista de verificación; los criterios del Perfil Básico se agrupan por GP.1–GP.4 e IS.1–IS.6. La evaluación conserva temporalmente cambios sin guardar dentro de la sesión. El tablero consolida la última revisión de cada parte y presenta resultados por proceso y brechas. El historial muestra la evolución entre revisiones y permite descargar el PDF.
+
+La instancia pública contiene una organización identificada como **demostración ficticia** con tres revisiones sucesivas para exponer el cálculo y el historial. No representa una auditoría real. Las cuentas y claves se entregan por un canal privado.
+
+Para crear un ZIP de código seguro, use `git archive` sobre un commit revisado; no comprima la carpeta de trabajo porque contiene credenciales locales, dependencias y documentación privada. Consulte `.gitignore` y `.dockerignore`.

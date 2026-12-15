@@ -41,3 +41,17 @@ React/Vite sirve la interfaz desde Express. La API Express controla autenticaci�
 ## Despliegue
 
 La URL pública verificada es https://iso-guia-29110-7db0.onrender.com. Render ejecuta un único contenedor Docker gratuito y usa Neon mediante `DATABASE_URL` privada con TLS. Las tres claves de demostración están en variables privadas de Render. El servicio fue creado desde el panel con repositorio Git público y healthcheck `/api/health`; `render.yaml` conserva la configuración reproducible. Consulte `docs/despliegue.md` para pruebas y límites.
+
+## Despliegue y salud
+
+La instancia pública se sirve en https://iso-guia-29110-7db0.onrender.com. Render construye el contenedor del repositorio GitHub y aporta `PORT`; Express sirve la API y el frontend compilado. `/api/health` es el healthcheck. La base persistente externa es PostgreSQL de Neon, conectada con `DATABASE_URL` y TLS. Las credenciales se gestionan únicamente en variables privadas del servicio. `render.yaml` no contiene secretos.
+
+Para desplegar una actualización, publique un commit en `master`, espere la finalización del despliegue en Render y compruebe salud, autenticación y datos anteriores. En el plan gratuito el primer acceso tras inactividad puede tardar más. No ejecute `npm test` contra producción: defina `TEST_DATABASE_URL` para una base separada.
+
+## Solución de problemas
+
+- **La API no inicia:** compruebe el formato de `DATABASE_URL`, TLS, acceso de red a PostgreSQL y registros del contenedor.
+- **No hay contenido:** confirme que las migraciones y semillas se aplicaron al arrancar; revise `/api/health` y los registros antes de modificar datos.
+- **Inicio de sesión rechazado:** compruebe el usuario y la variable privada correspondiente. Las claves iniciales no sustituyen el hash de una cuenta ya creada.
+- **No se guarda una evaluación:** compruebe que la cuenta tenga rol evaluador, exista la organización y que el archivo adjunto no exceda 500 KB.
+- **Interfaz anterior después de publicar:** confirme el último despliegue exitoso y recargue el navegador sin caché.

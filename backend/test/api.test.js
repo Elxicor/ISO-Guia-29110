@@ -38,6 +38,8 @@ test('login, roles, evaluación y persistencia', { skip: !base && 'defina TEST_D
   const org = await call('/orgs', evaluator, { name: 'A', size: 3, profile: 'Básico' });
   const { items, standards } = await call('/data', admin);
   assert.equal(standards.filter(s => s.id.startsWith('29110-')).length, 14);
+  assert.equal((await call('/data', admin)).sections.filter(s => s.standard_id === '29110-5-1-2').length, 12);
+  assert.equal(items.filter(i => i.standard_id === '29110-5-1-2' && !i.section_id).length, 0);
   for (const s of standards.filter(s => s.id !== '29110-5-1-2' && s.id.startsWith('29110-'))) assert.ok(items.filter(i => i.standard_id === s.id).length >= 5);
   assert.equal((await call('/data', admin)).families.some(f => f.id === 'iso29110'), true);
   const e = await call('/evaluations', evaluator, { orgId: org.id, standardId: items[0].standard_id, answers: { [items[0].id]: { answer: 'parcial' } } });

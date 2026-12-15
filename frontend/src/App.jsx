@@ -41,8 +41,9 @@ function Evaluate({ data, send, user, setMsg, selectedStd }) {
   const items = data.items.filter(i => i.standard_id === std).sort((a, b) => a.id.localeCompare(b.id, 'es', { numeric: true }));
   const groups = items.reduce((acc, item) => {
     const section = data.sections.find(s => s.id === item.section_id);
+    const parent = data.sections.find(s => s.id === section?.parent_id);
     const activity = item.code.match(/^(GP|IS)\.\d+/)?.[0];
-    const key = section?.title || (activity ? `${activity.startsWith('GP') ? 'Gestión del Proyecto' : 'Implementación de Software'} · ${activity}` : 'Criterios generales');
+    const key = section ? `${parent?.title || section.standard_id} · ${section.id} ${section.title}` : (activity ? `${activity.startsWith('GP') ? 'Gestión del Proyecto' : 'Implementación de Software'} · ${activity}` : 'Criterios generales');
     (acc[key] ||= []).push(item); return acc;
   }, {});
   const last = data.evaluations.filter(e => e.orgId === orgId && e.standardId === std).at(-1);

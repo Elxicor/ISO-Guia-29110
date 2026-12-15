@@ -34,6 +34,13 @@ export async function openStore(url, seed) {
     await tx(async c => { for (const t of ['users', 'families', 'standards', 'sections', 'items']) for (const row of seed()[t] || []) await put(t, row, c); });
   await pool.query("INSERT INTO families(id,name,description) VALUES('iso29110','ISO/IEC 29110','Perfiles para entidades muy pequeñas') ON CONFLICT(id) DO NOTHING");
   await pool.query("UPDATE standards SET family_id='iso29110' WHERE family_id IS NULL OR family_id=''");
+  const basicSections = [
+    ['GP.1', 'Planificación del proyecto'], ['GP.2', 'Ejecución del plan'], ['GP.3', 'Evaluación y control del proyecto'], ['GP.4', 'Cierre del proyecto'],
+    ['IS.1', 'Inicio de implementación'], ['IS.2', 'Análisis de requisitos'], ['IS.3', 'Diseño de software'], ['IS.4', 'Construcción'], ['IS.5', 'Integración y pruebas'], ['IS.6', 'Entrega del producto'],
+  ];
+  for (const [id, title, order] of [['GP', 'Gestión del Proyecto', 0], ['IS', 'Implementación de Software', 1]]) await pool.query('INSERT INTO sections(id,standard_id,parent_id,title,sort_order) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING', [id, '29110-5-1-2', '', title, order]);
+  for (const [id, title] of basicSections) await pool.query('INSERT INTO sections(id,standard_id,parent_id,title,sort_order) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING', [id, '29110-5-1-2', id.split('.')[0], title, Number(id.split('.')[1])]);
+  await pool.query("UPDATE items SET section_id=code WHERE standard_id='29110-5-1-2' AND (section_id IS NULL OR section_id='') AND code IN ('GP.1','GP.2','GP.3','GP.4','IS.1','IS.2','IS.3','IS.4','IS.5','IS.6')");
   const db = {};
   for (const t in cols) db[t] = (await pool.query(`SELECT * FROM ${t} ORDER BY id`)).rows.map(r => ('id' in r && ['users', 'orgs', 'evaluations'].includes(t) ? { ...r, id: +r.id, ...(r.orgId && { orgId: +r.orgId }) } : r));
   const answers = (await pool.query('SELECT * FROM answers')).rows;

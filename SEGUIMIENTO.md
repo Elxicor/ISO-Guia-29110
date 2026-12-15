@@ -74,3 +74,9 @@ Se prepararon `docs/SC-01-pendiente.md` y `docs/esfuerzo-retrabajo-pendiente.md`
 Los 14 enlaces ISO devuelven 403 a peticiones HEAD automáticas, por lo que ese método no permite calificarlos como rotos; el buscador web confirma al menos las páginas de 29110-1-1, 29110-5-1-2 y 29110-5-4. La verificación individual de los 14 destinos sigue pendiente.
 
 `npm audit --omit=dev` no reporta vulnerabilidades de producción. `npm audit` reporta una moderada en esbuild y una alta en Vite, ambas en herramientas de desarrollo; la solución sugerida requiere actualizar Vite a versión mayor y deberá probarse antes de adoptarse.
+
+## Brecha documental de interfaz (15-12-2026)
+
+Se inspeccionó una captura del ZIP del equipo: muestra una aplicación con barra lateral y diseño distinto de la interfaz que contiene el código actual de `ProyectoFinal` y que se probó en navegador. El directorio académico cercano `PryFinal` contiene el mismo frontend sencillo que sirvió de base a `ProyectoFinal`; no se localizó allí el código de la interfaz de la captura. Se pidió al equipo la ruta o fuente de esa versión. No se usarán las capturas antiguas como prueba de la interfaz actual. El informe actualizado compila, pero sigue siendo borrador hasta sustituir o identificar correctamente esas imágenes.
+
+Se añadieron 12 apartados iniciales para el Perfil Básico: dos procesos y diez actividades GP.1--GP.4 e IS.1--IS.6, con ítems existentes vinculados a sus actividades. Esto organiza la jerarquía; **no** completa las tareas normativas faltantes. `npm test` con PostgreSQL exclusivo: 9/9; `npm run build`: correcto.

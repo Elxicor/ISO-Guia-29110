@@ -1,22 +1,25 @@
 # ISO-Guía 29110
-Biblioteca, listas de verificación y tablero de la familia ISO/IEC 29110.
 
-## Instalar con Docker
-1. Copie `.env.example` a `.env` y cambie la clave.
-2. `docker compose up --build` y abra http://localhost:3000
+Aplicación académica de consulta y autoevaluación de la familia ISO/IEC 29110. React/Vite en la interfaz, Express para API y PDF, PostgreSQL 16 para persistencia y Docker Compose para ejecución local. La guía `Guia_Actividad_ISO_29110_ESPE.pdf` es la fuente de requisitos; la especificación actualizada está en `docs/requisitos-v1.1.md` y permanece pendiente de validación académica.
 
-Sin Docker (Node 22 y PostgreSQL): defina `DATABASE_URL` y `ADMIN_PASSWORD`, luego `npm ci && npm run build && npm start`.
-Pruebas completas: `TEST_DATABASE_URL=postgres://... npm test`.
+## Ejecución local
 
-## Publicar en Render
-Suba el repositorio a GitHub, en Render cree un Blueprint desde él y escriba `ADMIN_PASSWORD`. Revise las condiciones del plan gratuito.
+1. Copie `.env.example` a `.env` y asigne claves privadas a `ADMIN_PASSWORD`, `EVALUATOR_PASSWORD` y `CONSULTANT_PASSWORD`.
+2. Ejecute `docker compose up --build`.
+3. Abra `http://localhost:3000`; compruebe `http://localhost:3000/api/health`.
 
-Primer acceso: `admin@iso.local` con la clave de `ADMIN_PASSWORD`.
+Usuarios iniciales: `admin`, `evaluador` y `consultor`. También se admiten `admin@iso.local`, `evaluador@iso.local` y `consultor@iso.local`. Las claves se configuran exclusivamente en `.env` y se almacenan con hash `scrypt` en PostgreSQL. No use datos personales reales en una instancia pública.
 
-## Uso
-1. En **Administrar**, cree evaluadores y consultores.
-2. En **Evaluar**, registre la organización, marque los ítems y guarde.
-3. En **Tablero**, revise brechas e historial y exporte.
+El evaluador registra organizaciones y autoevaluaciones; el administrador mantiene catálogo y usuarios; el consultor solo consulta. Los reportes PDF se descargan desde el historial del tablero. Los archivos adjuntos pequeños se guardan en PostgreSQL.
 
-## Arquitectura
-Presentación (`frontend`), lógica (`app.js`, `scoring.js`) y datos (`store.js`, PostgreSQL).
+## Pruebas
+
+`npm ci`, `npm run build` y `npm test`. Las pruebas de API requieren `TEST_DATABASE_URL` con una **base separada** de la principal. Crean y eliminan un esquema temporal. Consulte `docs/manual-tecnico.md` para operación y arquitectura.
+
+## Despliegue
+
+`render.yaml` define un servicio web gratuito. Configure `DATABASE_URL` hacia PostgreSQL persistente externo y las tres claves privadas en el proveedor. [Render informa que su PostgreSQL gratuito caduca a los 30 días](https://render.com/docs/free); una base gratuita de Neon evita esa caducidad bajo sus límites de uso. No hay una URL pública verificada todavía.
+
+## Documentación
+
+El material original del equipo, incluidas las actas firmadas, se conserva fuera del repositorio público. `SEGUIMIENTO.md` registra pruebas, límites y pendientes reales.

@@ -1,6 +1,3 @@
-databases:
-  - name: iso29110-db
-    plan: free
 services:
   - type: web
     name: iso29110
@@ -9,6 +6,10 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
-        fromDatabase: { name: iso29110-db, property: connectionString }
+        sync: false
       - key: ADMIN_PASSWORD
+        sync: false
+      - key: EVALUATOR_PASSWORD
+        sync: false
+      - key: CONSULTANT_PASSWORD
         sync: false

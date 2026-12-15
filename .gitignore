@@ -5,3 +5,12 @@ dist/
 coverage/
 .DS_Store
 backend/data/
+
+# Documentación académica privada y archivos temporales
+Informe_y_Actas_firmadas_ISO29110.zip
+Actas/
+Informe/images/
+*_firmadas*
+guia-extract.txt
+
+entrega-privada/

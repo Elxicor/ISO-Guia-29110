@@ -1,32 +1,43 @@
-# Manual técnico de instalación — borrador
+# Manual técnico de instalación
 
 ## Requisitos
 
-Docker Desktop actualizado y ejecutándose.
+Docker Desktop en ejecución y Docker Compose. Para desarrollo sin Docker: Node.js 22 o superior y PostgreSQL 16.
 
-## Arranque
+## Arranque con Docker
 
-En PowerShell, desde la raíz del repositorio:
+Desde la raíz del proyecto:
 
 ```powershell
 Copy-Item .env.example .env
-# Opcional: edite .env y defina una contraseña local distinta.
+# Edite .env con claves privadas de administrador, evaluador y consultor.
 docker compose up --build
 ```
 
-En navegador: `http://localhost:3000`; salud de API: `http://localhost:3000/api/health`.
+Abra `http://localhost:3000`. Compruebe `http://localhost:3000/api/health`.
 
-## Operación
+Las variables `ADMIN_PASSWORD`, `EVALUATOR_PASSWORD` y `CONSULTANT_PASSWORD` crean las tres cuentas de demostración si aún no existen. Sus identificadores son `admin`, `evaluador` y `consultor`; también admiten `@iso.local`. No almacene las claves reales en Git. Si una cuenta ya existe, reiniciar la aplicación no cambia su clave.
 
-- `docker compose ps`: revisar contenedores.
-- `docker compose logs -f app`: revisar API.
-- `docker compose down`: detener servicios y conservar datos.
-- `docker compose down -v`: elimina permanentemente el volumen de PostgreSQL y las evaluaciones almacenadas. Ejecutar solo si el equipo acepta perder esos datos.
+## Desarrollo y pruebas
 
-## Variables
+```powershell
+npm ci
+npm run build
+$env:DATABASE_URL='postgres://usuario:clave@localhost:5432/iso29110'
+$env:ADMIN_PASSWORD='clave-privada'
+npm start
+```
 
-`POSTGRES_PASSWORD` en `.env` controla credencial local de PostgreSQL. No publicar `.env` ni usar el valor predeterminado en un servidor compartido. Los datos son académicos de demostración y no deben contener información sensible. La app todavía no tiene autenticación.
+Para pruebas, configure `TEST_DATABASE_URL` hacia una base PostgreSQL **exclusiva para pruebas**. El test crea y elimina únicamente un esquema temporal en esa base. Nunca utilice la base principal. Ejecute `npm test`.
+
+## Operación y persistencia
+
+`docker compose ps` muestra servicios; `docker compose logs app` muestra errores. `docker compose down` detiene servicios sin eliminar el volumen `pgdata`. La API aplica el esquema y migraciones aditivas al iniciar; conserva organizaciones y evaluaciones existentes. Las respuestas y archivos pequeños adjuntos se guardan como JSONB en PostgreSQL. La interfaz limita cada archivo a 500 KB.
 
 ## Arquitectura
 
-El servicio `frontend` sirve el bundle React en Nginx por el puerto 3000 del host y envía las rutas `/api` al servicio `backend` (Express/Node.js, puerto 3000 dentro de la red Compose). El servicio `db` usa PostgreSQL 16 con volumen persistente y no publica su puerto al host. El esquema se aplica al inicializar un volumen nuevo. El API siembra las 14 partes, los 13 ítems del Perfil Básico y cinco ítems específicos para cada una de las demás partes al arrancar.
+React/Vite sirve la interfaz desde Express. La API Express controla autenticación, roles, catálogo, evaluaciones y PDF. PostgreSQL 16 almacena usuarios, sesiones, familias, normas, apartados, ítems, organizaciones, evaluaciones y respuestas. Las evaluaciones nuevas guardan una instantánea de ítems. Las evaluaciones anteriores a esa migración no pueden recuperar criterios históricos que nunca se guardaron.
+
+## Despliegue
+
+La URL pública aún no está verificada. Configure PostgreSQL persistente, `DATABASE_URL` y las tres variables de clave privadas en el proveedor. La configuración `render.yaml` es solo una propuesta y debe revisarse contra las condiciones actuales del servicio antes de usarla.

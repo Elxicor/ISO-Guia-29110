@@ -36,3 +36,31 @@ La fuente ISO oficial confirma la edición 2025 de 29110-5-1-2; el PDF académic
 ## Fase de extensibilidad (15-12-2026)
 
 Se añadieron tablas de familias y apartados, y referencias de familia en normas y apartado en ítems. La administración permite crear/editar familias, normas, apartados e ítems; la biblioteca agrupa por familia y categoría desde la base de datos. Se impide borrar una familia con normas, un apartado con contenido o una norma con evaluaciones. `npm test` con PostgreSQL exclusivo: 9/9; `npm run build`: correcto. Falta verificar el flujo completo desde la interfaz y ampliar pruebas de autorización/extensibilidad.
+
+## Cambio de alcance y recuperación (15-12-2026)
+
+Se recibió un nuevo objetivo que sustituye el rediseño general y la generación indiscriminada de documentación. Se conservó el CSS visual del commit inicial; los controles nuevos siguen los componentes existentes. El ZIP privado `Informe_y_Actas_firmadas_ISO29110.zip` está presente (informe LaTeX, siete actas, capturas y firmas) y se excluyó de Git. No se modificaron actas. Se eliminó el texto temporal extraído del PDF.
+
+La documentación del equipo define: administrador gestiona catálogo y usuarios, evaluador autoevalúa, consultor consulta. Se ajustó la autorización del backend y la navegación. Se añadió cierre de sesión en servidor. Las fichas ahora admiten introducción, contenido principal, perfiles, relaciones y fuentes; las 14 entradas tienen textos iniciales propios y fuente ISO, aún pendientes de cotejo editorial completo. El reporte PDF se genera desde el backend y la prueba de API comprueba su cabecera PDF.
+
+Pruebas tras recuperación y permisos: `npm test` con PostgreSQL de prueba 9/9; `npm run build` correcto. No se ha probado todavía el despliegue público ni la navegación en navegador.
+
+Inventario académico localizado: `Informe_y_Actas_firmadas_ISO29110.zip` contiene `Informe/01_Informe_tecnico.tex`, `Informe/images/` y `Actas/ACT_01.tex` a `ACT_07.tex` con firmas; estado EXISTENTE, REQUIERE ACTUALIZACIÓN para el informe por fórmula y modelo de datos desactualizados; EXISTENTE, PENDIENTE DE VALIDACIÓN para actas, que se conservarán intactas. `docs/requisitos.md` es especificación v0.1, EXISTENTE, REQUIERE ACTUALIZACIÓN mediante v1.1 separada. `docs/manual-tecnico.md` y `docs/manual-usuario.md`: EXISTENTE, REQUIERE ACTUALIZACIÓN. Presentación, registro SC-01 e informe de esfuerzo: NO LOCALIZADO en carpetas locales consultadas; no se infiere que no existan en otras ubicaciones.
+
+## Informe y despliegue (15-12-2026)
+
+El ZIP del equipo se conserva sin cambios. Se extrajeron únicamente el informe y sus imágenes a `entrega-privada/Informe/` (excluido de Git) para preparar `01_Informe_tecnico_actualizado.tex` y un PDF compilado de 19 páginas. El original permanece intacto. Se corrigieron en la copia la fórmula, los estados, nombres de tablas y descripción de capas; otras secciones requieren cotejo final. La portada se inspeccionó visualmente. Las capturas heredadas corresponden a una versión anterior y deben revisarse antes de entregar el informe actualizado como final.
+
+La búsqueda en GitHub conectado no encontró un repositorio del equipo con 29110 y el repositorio local no tiene remoto. No se ha publicado código ni desplegado una URL. Según documentación actual, PostgreSQL gratuito de Render vence a los 30 días; `render.yaml` se ajustó para usar una `DATABASE_URL` externa persistente (p. ej., Neon). Las credenciales y cuentas de proveedor serán necesarias para publicar.
+
+`docs/requisitos-v1.1.md` contiene los RF/RNF oficiales con verificaciones pendientes, sin declarar aprobación académica. Manuales existentes actualizados al código actual. `docs/requisitos.md` v0.1 y los documentos firmados se conservaron.
+
+## Prueba funcional de navegador y Docker (15-12-2026)
+
+En `iso29110-smoke` (proyecto Compose aislado): salud API correcta; usuario evaluador autenticado; 14 normas, 78 ítems y una familia. Tras recrear el contenedor, persistió la organización de prueba. Una nueva imagen excluyó el ZIP privado, `entrega-privada` y `.env`, comprobado dentro del contenedor.
+
+Recorrido real en navegador local: evaluador abre ficha 29110-5-1-2, pulsa «Evaluar esta parte» y marca «Cumple» en el segundo clic, con organización ya seleccionada; el avance pasa a 1/13 y el cumplimiento a 7,69 %. Guarda, consulta tablero e historial y descarga un PDF válido de una página. Consultor ve solo Biblioteca y Tablero; administrador ve Biblioteca, Tablero y Administración, sin acción de evaluar. Se detectó desorden de ítems básicos por orden lexicográfico de IDs; se corrigió el orden natural en la interfaz después de la prueba. No se observaron etiquetas br/em literales en las pantallas recorridas. Esta prueba no sustituye una revisión completa de accesibilidad.
+
+Cinco mediciones de `GET /api/data` en este equipo local: 32,8; 41,9; 16,7; 20; 24,8 ms. No son mediciones en equipo de laboratorio. La prueba de RNF-04 formal sigue pendiente.
+
+La presentación y SC-01 no se localizaron localmente. Se requiere confirmación del equipo sobre material alojado fuera de estas carpetas. No se recrearon actas ni firmas.

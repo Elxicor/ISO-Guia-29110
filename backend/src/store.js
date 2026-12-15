@@ -11,13 +11,14 @@ CREATE TABLE IF NOT EXISTS orgs(id BIGINT PRIMARY KEY, name TEXT NOT NULL, size 
 CREATE TABLE IF NOT EXISTS evaluations(id BIGINT PRIMARY KEY, "orgId" BIGINT NOT NULL REFERENCES orgs, "standardId" TEXT NOT NULL, date TEXT NOT NULL, evaluator TEXT NOT NULL, item_snapshot JSONB);
 CREATE TABLE IF NOT EXISTS answers(evaluation_id BIGINT REFERENCES evaluations ON DELETE CASCADE, item_id TEXT, data JSONB NOT NULL, PRIMARY KEY(evaluation_id, item_id));`;
 const cols = {
-  users: 'id email name role password', families: 'id name description', standards: 'id title edition purpose audience access_type official_url category family_id',
+  users: 'id email name role password', families: 'id name description', standards: 'id title edition purpose audience access_type official_url category family_id introduction main_content related profiles sources',
   sections: 'id standard_id parent_id title sort_order', items: 'id standard_id code question evidence role section_id', orgs: 'id name size profile', evaluations: 'id orgId standardId date evaluator item_snapshot',
 };
 export async function openStore(url, seed) {
   const pool = new pg.Pool({ connectionString: url });
   await pool.query(schema);
   await pool.query('ALTER TABLE standards ADD COLUMN IF NOT EXISTS family_id TEXT');
+  for (const col of ['introduction', 'main_content', 'related', 'profiles', 'sources']) await pool.query(`ALTER TABLE standards ADD COLUMN IF NOT EXISTS ${col} TEXT`);
   await pool.query('ALTER TABLE items ADD COLUMN IF NOT EXISTS section_id TEXT');
   await pool.query('ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS item_snapshot JSONB');
   const put = async (table, row, client = pool) => {
@@ -34,7 +35,7 @@ export async function openStore(url, seed) {
   await pool.query("INSERT INTO families(id,name,description) VALUES('iso29110','ISO/IEC 29110','Perfiles para entidades muy pequeñas') ON CONFLICT(id) DO NOTHING");
   await pool.query("UPDATE standards SET family_id='iso29110' WHERE family_id IS NULL OR family_id=''");
   const db = {};
-  for (const t in cols) db[t] = (await pool.query(`SELECT * FROM ${t} ORDER BY id`)).rows.map(r => ('id' in r && !['standards', 'items'].includes(t) ? { ...r, id: +r.id, ...(r.orgId && { orgId: +r.orgId }) } : r));
+  for (const t in cols) db[t] = (await pool.query(`SELECT * FROM ${t} ORDER BY id`)).rows.map(r => ('id' in r && ['users', 'orgs', 'evaluations'].includes(t) ? { ...r, id: +r.id, ...(r.orgId && { orgId: +r.orgId }) } : r));
   const answers = (await pool.query('SELECT * FROM answers')).rows;
   for (const e of db.evaluations) e.answers = Object.fromEntries(answers.filter(a => +a.evaluation_id === e.id).map(a => [a.item_id, a.data]));
   return {

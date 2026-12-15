@@ -1,6 +1,7 @@
 // API: autenticación, roles, contenido, evaluaciones y reportes. Datos en un archivo JSON.
 import express from 'express';
 import crypto from 'node:crypto';
+import PDFDocument from 'pdfkit';
 import { standards, allChecklist } from './catalog.js';
 import { summarize } from './scoring.js';
 import { openStore } from './store.js';
@@ -20,6 +21,20 @@ export async function createApp(url, adminPassword) {
       ...(process.env.CONSULTANT_PASSWORD ? [{ id: 3, email: 'consultor@iso.local', name: 'Consultor', role: 'consultor', password: hash(process.env.CONSULTANT_PASSWORD) }] : []),
     ],
   }));
+  for (const original of standards) {
+    const current = db.standards.find(s => s.id === original.id);
+    if (current && !current.introduction) {
+      for (const key of ['introduction', 'main_content', 'profiles', 'related', 'sources']) current[key] = original[key];
+      await put('standards', current);
+    }
+  }
+  for (const [email, name, role, secret] of [
+    ['evaluador@iso.local', 'Evaluador', 'evaluador', process.env.EVALUATOR_PASSWORD],
+    ['consultor@iso.local', 'Consultor', 'consultor', process.env.CONSULTANT_PASSWORD],
+  ]) if (secret && !db.users.some(u => u.email === email)) {
+    const row = { id: Math.max(1, ...db.users.map(u => u.id)) + 1, email, name, role, password: hash(secret) };
+    await put('users', row); db.users.push(row);
+  }
   const attempts = new Map();
   const app = express();
   app.use(express.json({ limit: '4mb' }));
@@ -42,14 +57,43 @@ export async function createApp(url, adminPassword) {
     q.user = db.users.find(u => u.id === +rows[0]?.user_id);
     q.user ? next() : fail(r, 401, 'Inicie sesión');
   });
+  app.post('/api/logout', async (q, r) => {
+    await pool.query('DELETE FROM sessions WHERE token=$1', [q.get('authorization')]);
+    r.json({ ok: true });
+  });
   const only = (...roles) => (q, r, next) => roles.includes(q.user.role) ? next() : fail(r, 403, 'Su rol no permite esta acción');
-  const admin = only('administrador'), editor = only('administrador', 'evaluador');
+  const admin = only('administrador'), editor = only('evaluador');
   const view = e => ({ ...e, ...summarize(e.item_snapshot || db.items.filter(i => i.standard_id === e.standardId), e.answers) });
 
   app.get('/api/data', (q, r) => r.json({
     families: db.families, sections: db.sections, standards: db.standards, items: db.items, orgs: db.orgs, evaluations: db.evaluations.map(view),
     users: q.user.role === 'administrador' ? db.users.map(({ password, ...u }) => u) : [],
   }));
+  app.get('/api/reports/:id.pdf', (q, r) => {
+    const e = db.evaluations.find(e => e.id === Number(q.params.id));
+    if (!e) return fail(r, 404, 'Evaluación no encontrada');
+    const org = db.orgs.find(o => o.id === e.orgId);
+    const std = db.standards.find(s => s.id === e.standardId);
+    const result = view(e), items = e.item_snapshot || db.items.filter(i => i.standard_id === e.standardId);
+    const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Evaluación ${e.standardId}`, Author: 'ISO-Guía 29110' } });
+    r.type('pdf'); r.set('Content-Disposition', `attachment; filename="evaluacion-${e.id}.pdf"`); doc.pipe(r);
+    doc.fontSize(18).fillColor('#183b33').text('Reporte de evaluación');
+    doc.moveDown().fontSize(11).fillColor('#222').text(`Organización: ${org?.name || e.orgId}`)
+      .text(`Norma: ${std?.id || e.standardId} · ${std?.title || ''}`)
+      .text(`Fecha: ${e.date.slice(0, 10)} · Evaluador: ${e.evaluator}`)
+      .text(`Cumplimiento: ${result.percentage}% · Estado: ${result.status}`)
+      .text(`Avance: ${result.evaluated}/${items.length} ítems evaluados`);
+    doc.moveDown().fontSize(14).fillColor('#183b33').text('Resultados y brechas');
+    for (const item of items) {
+      const a = e.answers[item.id] || {};
+      doc.moveDown(.45).fontSize(10).fillColor('#222').text(`${item.code}: ${item.question}`, { continued: false })
+        .fontSize(9).fillColor('#52665c').text(`Resultado: ${a.answer || 'Pendiente'} · Responsable: ${a.owner || 'Sin registrar'} · Fecha: ${a.due || 'Sin registrar'}`);
+      if (a.note) doc.text(`Observación: ${a.note}`);
+      if (a.action && ['parcial', 'no_cumple'].includes(a.answer)) doc.text(`Acción de mejora: ${a.action}`);
+      if (a.link) doc.text(`Evidencia: ${a.link}`);
+    }
+    doc.end();
+  });
   app.post('/api/orgs', editor, async (q, r) => {
     const { name, size, profile } = q.body;
     if (!text(name) || !(size >= 1 && size <= 25) || !text(profile)) return fail(r, 400, 'Nombre, perfil y tamaño (1 a 25) son obligatorios');
@@ -65,9 +109,9 @@ export async function createApp(url, adminPassword) {
     await saveEvaluation(e); db.evaluations.push(e); r.status(201).json(view(e));
   });
   app.put('/api/standards/:id', admin, async (q, r) => {
-    const { title, edition, purpose, audience, official_url, access_type, category, family_id } = q.body;
+    const { title, edition, purpose, audience, official_url, access_type, category, family_id, introduction = '', main_content = '', related = '', profiles = '', sources = '' } = q.body;
     if (!text(title) || !/^https?:\/\//.test(official_url) || !db.families.some(f => f.id === family_id)) return fail(r, 400, 'Título, familia y enlace http(s) son obligatorios');
-    const s = { id: q.params.id, title, edition, purpose, audience, official_url, access_type, category, family_id };
+    const s = { id: q.params.id, title, edition, purpose, audience, official_url, access_type, category, family_id, introduction, main_content, related, profiles, sources };
     const old = db.standards.find(x => x.id === s.id); await put('standards', { ...old, ...s }); old ? Object.assign(old, s) : db.standards.push(s); r.json(s);
   });
   app.put('/api/items/:id', admin, async (q, r) => {

@@ -2,3 +2,9 @@ node_modules
 frontend/dist
 backend/data
 .git
+.env
+*.log
+entrega-privada
+Informe_y_Actas_firmadas_ISO29110.zip
+Actas
+Informe

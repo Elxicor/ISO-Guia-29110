@@ -16,3 +16,5 @@ guia-extract.txt
 entrega-privada/
 .neon
 .env.local
+*.env
+*.zip

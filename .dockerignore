@@ -3,6 +3,9 @@ frontend/dist
 backend/data
 .git
 .env
+.env.local
+*.env
+*.zip
 *.log
 entrega-privada
 Informe_y_Actas_firmadas_ISO29110.zip

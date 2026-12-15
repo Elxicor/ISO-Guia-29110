@@ -64,3 +64,13 @@ Recorrido real en navegador local: evaluador abre ficha 29110-5-1-2, pulsa «Eva
 Cinco mediciones de `GET /api/data` en este equipo local: 32,8; 41,9; 16,7; 20; 24,8 ms. No son mediciones en equipo de laboratorio. La prueba de RNF-04 formal sigue pendiente.
 
 La presentación y SC-01 no se localizaron localmente. Se requiere confirmación del equipo sobre material alojado fuera de estas carpetas. No se recrearon actas ni firmas.
+
+## Cierre local adicional (15-12-2026)
+
+Se añadieron formularios de edición para usuarios, familias y apartados, con control de rol en API. Se mantuvo el estilo visual existente. Nueva prueba de API comprueba edición de usuario, presencia de 14 partes y al menos cinco ítems por cada parte distinta del Perfil Básico. `npm test` con base exclusiva: 9/9, `npm run build`: correcto.
+
+Se prepararon `docs/SC-01-pendiente.md` y `docs/esfuerzo-retrabajo-pendiente.md` como plantillas explícitas, sin inventar solicitudes ni horas. No se localizaron registros originales locales. El equipo indicó que aún no hay repositorio GitHub del proyecto ni cuentas de alojamiento; la publicación requiere esas cuentas. Se solicitó la fuente completa autorizada de la edición 2011 y los documentos que puedan estar fuera de las carpetas locales.
+
+Los 14 enlaces ISO devuelven 403 a peticiones HEAD automáticas, por lo que ese método no permite calificarlos como rotos; el buscador web confirma al menos las páginas de 29110-1-1, 29110-5-1-2 y 29110-5-4. La verificación individual de los 14 destinos sigue pendiente.
+
+`npm audit --omit=dev` no reporta vulnerabilidades de producción. `npm audit` reporta una moderada en esbuild y una alta en Vite, ambas en herramientas de desarrollo; la solución sugerida requiere actualizar Vite a versión mayor y deberá probarse antes de adoptarse.

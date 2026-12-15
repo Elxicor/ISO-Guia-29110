@@ -22,6 +22,8 @@ test('login, roles, evaluación y persistencia', { skip: !base && 'defina TEST_D
   await call('/users', admin, { name: 'E', email: 'e@x.ec', role: 'evaluador', password: 'Secreta123' });
   const reader = await login('c@x.ec', 'Secreta123');
   const evaluator = await login('e@x.ec', 'Secreta123');
+  const existing = (await call('/data', admin)).users.find(u => u.email === 'c@x.ec');
+  assert.equal((await call('/users/' + existing.id, admin, { name: 'Consultor editado', email: 'c@x.ec', role: 'consultor', password: '' }, 'PUT')).http, 200);
   assert.equal((await call('/logout', reader, {})).http, 200);
   assert.equal((await call('/data', reader)).http, 401);
   const reader2 = await login('c@x.ec', 'Secreta123');
@@ -34,7 +36,9 @@ test('login, roles, evaluación y persistencia', { skip: !base && 'defina TEST_D
   assert.equal((await call('/data', reader2)).families.some(f => f.id === 'test'), true);
   assert.equal((await call('/orgs', admin, { name: 'A', size: 3, profile: 'Básico' })).http, 403);
   const org = await call('/orgs', evaluator, { name: 'A', size: 3, profile: 'Básico' });
-  const { items } = await call('/data', admin);
+  const { items, standards } = await call('/data', admin);
+  assert.equal(standards.filter(s => s.id.startsWith('29110-')).length, 14);
+  for (const s of standards.filter(s => s.id !== '29110-5-1-2' && s.id.startsWith('29110-'))) assert.ok(items.filter(i => i.standard_id === s.id).length >= 5);
   assert.equal((await call('/data', admin)).families.some(f => f.id === 'iso29110'), true);
   const e = await call('/evaluations', evaluator, { orgId: org.id, standardId: items[0].standard_id, answers: { [items[0].id]: { answer: 'parcial' } } });
   assert.equal(e.http, 201);

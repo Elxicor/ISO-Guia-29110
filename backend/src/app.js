@@ -27,6 +27,11 @@ export async function createApp(url, adminPassword) {
       for (const key of ['introduction', 'main_content', 'profiles', 'related', 'sources']) current[key] = original[key];
       await put('standards', current);
     }
+    if (current?.id === '29110-5-1-2' && current.edition === '2025 (reemplaza TR 2011)') {
+      current.edition = original.edition;
+      if (current.sources === current.official_url) current.sources = original.sources;
+      await put('standards', current);
+    }
   }
   for (const [email, name, role, secret] of [
     ['evaluador@iso.local', 'Evaluador', 'evaluador', process.env.EVALUATOR_PASSWORD],
@@ -149,6 +154,16 @@ export async function createApp(url, adminPassword) {
     const { name, email, role, password } = q.body;
     if (!text(name) || !text(email) || !ROLES.includes(role) || !(password?.length >= 8) || db.users.some(u => u.email === email)) return fail(r, 400, 'Datos inválidos, correo repetido o contraseña menor a 8 caracteres');
     const u = { id: Date.now(), name, email, role, password: hash(password) }; await put('users', u); db.users.push(u); r.status(201).json({ ok: true });
+  });
+  app.put('/api/users/:id', admin, async (q, r) => {
+    const old = db.users.find(u => u.id === Number(q.params.id));
+    if (!old) return fail(r, 404, 'Usuario no encontrado');
+    const { name, email, role, password } = q.body;
+    if (!text(name) || !text(email) || !ROLES.includes(role) || (password && password.length < 8) || db.users.some(u => u.id !== old.id && u.email === email)) return fail(r, 400, 'Datos inválidos');
+    if (old.id === q.user.id && role !== 'administrador') return fail(r, 400, 'No puede quitar su propio rol de administrador');
+    const row = { ...old, name, email, role, password: password ? hash(password) : old.password };
+    await put('users', row); Object.assign(old, row);
+    r.json({ id: old.id, name, email, role });
   });
   app.delete('/api/users/:id', admin, async (q, r) => {
     if (+q.params.id === q.user.id) return fail(r, 400, 'No puede eliminar su propia cuenta');

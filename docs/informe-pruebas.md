@@ -53,3 +53,7 @@ Axe-core evaluó las reglas WCAG 2 A/AA y 2.1 AA en acceso, inicio, biblioteca, 
 En una prueba local con organización preseleccionada, desde la ficha se abrió la evaluación y se marcó un criterio en dos clics. Tras navegar a Biblioteca y regresar a Evaluar, el borrador seguía marcado. Se detectó y corrigió que un error de guardado podía descartar el borrador. También se corrigió la visibilidad de la actividad activa en el menú de evaluación y la denominación GP/IS en el tablero.
 
 Cinco descargas consecutivas de `/api/data` desde este equipo hacia Render, ya activo, tardaron 220, 162, 162, 178 y 163 ms (mediana 163 ms), sin incluir el despertar inicial de Render. No sustituyen la medición RNF-04 en el equipo del laboratorio.
+
+## Confirmación final de Render (15-12-2026)
+
+El equipo desplegó manualmente `e4659dc`. La URL pública respondió HTTP 200 y sirvió los archivos `index-v7vNoFeN.js` y el CSS nuevo. En Chromium headless, evaluador, administrador y consultor ingresaron sin errores de JavaScript; el consultor no recibió la opción Evaluar. Biblioteca mostró 14 fichas, Administración cinco paneles y el Historial tres revisiones ficticias con diferencias de +30,59 y +33,43 puntos. Las capturas finales proceden de esta versión desplegada. Axe-core en producción encontró cero infracciones automáticas en las seis vistas examinadas (acceso, inicio, biblioteca, evaluación, tablero e historial). El servidor conservó las evaluaciones previas después de ambos despliegues.

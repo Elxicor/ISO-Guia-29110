@@ -1,0 +1,44 @@
+// Capa de datos: PostgreSQL relacional, con copia en memoria (una sola instancia).
+import pg from 'pg';
+const schema = `
+CREATE TABLE IF NOT EXISTS users(id BIGINT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('administrador','evaluador','consultor')), password TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS families(id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users ON DELETE CASCADE, expires TIMESTAMPTZ NOT NULL DEFAULT now() + interval '8 hours');
+CREATE TABLE IF NOT EXISTS standards(id TEXT PRIMARY KEY, title TEXT NOT NULL, edition TEXT, purpose TEXT, audience TEXT, access_type TEXT, official_url TEXT NOT NULL, category TEXT);
+CREATE TABLE IF NOT EXISTS sections(id TEXT PRIMARY KEY, standard_id TEXT NOT NULL REFERENCES standards ON DELETE CASCADE, parent_id TEXT, title TEXT NOT NULL, sort_order INT NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, standard_id TEXT NOT NULL REFERENCES standards ON DELETE CASCADE, code TEXT NOT NULL, question TEXT NOT NULL, evidence TEXT, role TEXT);
+CREATE TABLE IF NOT EXISTS orgs(id BIGINT PRIMARY KEY, name TEXT NOT NULL, size INT NOT NULL CHECK(size BETWEEN 1 AND 25), profile TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS evaluations(id BIGINT PRIMARY KEY, "orgId" BIGINT NOT NULL REFERENCES orgs, "standardId" TEXT NOT NULL, date TEXT NOT NULL, evaluator TEXT NOT NULL, item_snapshot JSONB);
+CREATE TABLE IF NOT EXISTS answers(evaluation_id BIGINT REFERENCES evaluations ON DELETE CASCADE, item_id TEXT, data JSONB NOT NULL, PRIMARY KEY(evaluation_id, item_id));`;
+const cols = {
+  users: 'id email name role password', families: 'id name description', standards: 'id title edition purpose audience access_type official_url category family_id',
+  sections: 'id standard_id parent_id title sort_order', items: 'id standard_id code question evidence role section_id', orgs: 'id name size profile', evaluations: 'id orgId standardId date evaluator item_snapshot',
+};
+export async function openStore(url, seed) {
+  const pool = new pg.Pool({ connectionString: url });
+  await pool.query(schema);
+  await pool.query('ALTER TABLE standards ADD COLUMN IF NOT EXISTS family_id TEXT');
+  await pool.query('ALTER TABLE items ADD COLUMN IF NOT EXISTS section_id TEXT');
+  await pool.query('ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS item_snapshot JSONB');
+  const put = async (table, row, client = pool) => {
+    const c = cols[table].split(' '), q = c.map(x => `"${x}"`);
+    await client.query(`INSERT INTO ${table}(${q}) VALUES(${c.map((_, i) => '$' + (i + 1))}) ON CONFLICT(id) DO UPDATE SET ${q.map(x => `${x}=EXCLUDED.${x}`)}`, c.map(x => x === 'item_snapshot' ? JSON.stringify(row[x] || []) : row[x] ?? ''));
+  };
+  const tx = async fn => {
+    const c = await pool.connect();
+    try { await c.query('BEGIN'); await fn(c); await c.query('COMMIT'); }
+    catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+  };
+  if (!(await pool.query('SELECT 1 FROM users LIMIT 1')).rowCount)
+    await tx(async c => { for (const t of ['users', 'families', 'standards', 'sections', 'items']) for (const row of seed()[t] || []) await put(t, row, c); });
+  await pool.query("INSERT INTO families(id,name,description) VALUES('iso29110','ISO/IEC 29110','Perfiles para entidades muy pequeñas') ON CONFLICT(id) DO NOTHING");
+  await pool.query("UPDATE standards SET family_id='iso29110' WHERE family_id IS NULL OR family_id=''");
+  const db = {};
+  for (const t in cols) db[t] = (await pool.query(`SELECT * FROM ${t} ORDER BY id`)).rows.map(r => ('id' in r && !['standards', 'items'].includes(t) ? { ...r, id: +r.id, ...(r.orgId && { orgId: +r.orgId }) } : r));
+  const answers = (await pool.query('SELECT * FROM answers')).rows;
+  for (const e of db.evaluations) e.answers = Object.fromEntries(answers.filter(a => +a.evaluation_id === e.id).map(a => [a.item_id, a.data]));
+  return {
+    db, pool, put,
+    saveEvaluation: e => tx(async c => { await put('evaluations', e, c); for (const [id, a] of Object.entries(e.answers)) await c.query('INSERT INTO answers VALUES($1,$2,$3)', [e.id, id, a]); }),
+  };
+}

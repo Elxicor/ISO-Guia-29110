@@ -1,0 +1,14 @@
+{
+  "name": "iso-guia-29110",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Biblioteca digital y herramienta de autoevaluación ISO/IEC 29110",
+  "workspaces": ["frontend", "backend"],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "test": "npm test -w backend"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}

@@ -82,3 +82,5 @@ Se inspeccionó una captura del ZIP del equipo: muestra una aplicación con barr
 Se añadieron 12 apartados iniciales para el Perfil Básico: dos procesos y diez actividades GP.1--GP.4 e IS.1--IS.6, con ítems existentes vinculados a sus actividades. Esto organiza la jerarquía; **no** completa las tareas normativas faltantes. `npm test` con PostgreSQL exclusivo: 9/9; `npm run build`: correcto.
 
 El equipo confirmó que no existe otra copia del código que produjo las capturas antiguas. Por tanto, esas imágenes son evidencia histórica y no deben figurar como prueba del estado actual. El informe actualizado sigue en borrador hasta disponer de capturas de la aplicación vigente. Se añadió `docs/informe-pruebas.md` con resultados, condiciones y límites de las pruebas reales ejecutadas.
+
+Se verificaron mediante el índice web de ISO las páginas principales de las 14 partes y sus estados de publicación; detalle en `docs/verificacion-fuentes.md`. La comprobación no proporciona el contenido íntegro de la edición 2011 ni valida por sí sola los criterios normativos de las listas.
